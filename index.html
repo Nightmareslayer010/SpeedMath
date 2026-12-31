@@ -1046,6 +1046,7 @@
         const list = getTodayRetries();
         if (!list.some((item) => item.q.plain === qObj.plain)) {
           list.push({ date: t, modName, q: qObj, timeSec, reason });
+          db.retryUpdatedAt = Date.now();
           saveDB();
         }
       }
@@ -1053,6 +1054,7 @@
         db.retryQueue = getTodayRetries().filter(
           (item) => item.q.plain !== plain,
         );
+        db.retryUpdatedAt = Date.now();
         saveDB();
       }
       function updateStreak() {
@@ -2350,19 +2352,19 @@
         }
 
         // 4. Merge retryQueue (persistent, capped at MAX_RETRY_QUEUE)
-        const qMap = new Map();
-        for (const item of [
-          ...(local.retryQueue || []),
-          ...(remote.retryQueue || []),
-        ]) {
-          if (item.q?.plain) qMap.set(item.q.plain, item);
-        }
+        // 4. Use whichever device updated the retryQueue more recently
+        const lTime = local.retryUpdatedAt || 0;
+        const rTime = remote.retryUpdatedAt || 0;
+        const mergedRetry =
+          (lTime >= rTime ? local.retryQueue : remote.retryQueue) || [];
+        const mergedRetryTime = Math.max(lTime, rTime);
 
         return {
           sessions: mergedSessions,
           levels: mergedLevels,
           streak: mergedStreak,
-          retryQueue: Array.from(qMap.values()).slice(-MAX_RETRY_QUEUE),
+          retryQueue: mergedRetry.slice(-MAX_RETRY_QUEUE),
+          retryUpdatedAt: mergedRetryTime,
         };
       }
 
