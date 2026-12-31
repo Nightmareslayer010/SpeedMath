@@ -868,30 +868,33 @@
       </section>
 
       <!-- STATS & BACKUP VIEW -->
-      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
-        <div class="chart-header">
-          <h3>Speed &amp; Accuracy Trend (Last 20 Runs)</h3>
-          <select id="chart-mod" onchange="renderCharts()"></select>
-        </div>
-        <div id="trend-chart-wrap"></div>
-        <div class="chart-legend">
-          <span
-            ><strong style="color: var(--accent)">●</strong> QPM (Speed)</span
-          >
-          <span><strong style="color: var(--green)">●</strong> Accuracy %</span>
-        </div>
-      </div>
-
-      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
-        <h3>Last 30 Days Consistency</h3>
-        <div class="heatmap" id="heatmap-wrap"></div>
-      </div>
-
-      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
-        <h3>Weak-Spot Bottlenecks (Avg Seconds / Question)</h3>
-        <div id="bottleneck-wrap"></div>
-      </div>
       <section id="view-stats" class="hidden">
+        <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+          <div class="chart-header">
+            <h3>Speed &amp; Accuracy Trend (Last 20 Runs)</h3>
+            <select id="chart-mod" onchange="renderCharts()"></select>
+          </div>
+          <div id="trend-chart-wrap"></div>
+          <div class="chart-legend">
+            <span
+              ><strong style="color: var(--accent)">●</strong> QPM (Speed)</span
+            >
+            <span
+              ><strong style="color: var(--green)">●</strong> Accuracy %</span
+            >
+          </div>
+        </div>
+
+        <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+          <h3>Last 30 Days Consistency</h3>
+          <div class="heatmap" id="heatmap-wrap"></div>
+        </div>
+
+        <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+          <h3>Weak-Spot Bottlenecks (Avg Seconds / Question)</h3>
+          <div id="bottleneck-wrap"></div>
+        </div>
+
         <!-- GIST TOKEN -->
         <div class="config-grid" style="margin: 12px 0">
           <label class="field"
@@ -1668,7 +1671,7 @@
           : 0;
 
         document.getElementById("home-stats").innerHTML = `
-    <div class="stat-box"><div class="stat-label">Daily Streak:</div><div class="stat-val">${db.streak.count} </div></div>
+    <div class="stat-box"><div class="stat-label">Daily Streak</div><div class="stat-val">${db.streak.count} </div></div>
     <div class="stat-box"><div class="stat-label">Questions Solved</div><div class="stat-val">${totalQ}</div></div>
     <div class="stat-box"><div class="stat-label">Avg Accuracy</div><div class="stat-val">${avgAcc}%</div></div>
     <div class="stat-box"><div class="stat-label">Practice Time</div><div class="stat-val">${totalMin} min</div></div>
