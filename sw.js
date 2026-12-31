@@ -1,4 +1,4 @@
-const CACHE = "speedmath-v4"; // <-- change v1 to v2
+const CACHE = "speedmath-v5"; // <-- change v1 to v2
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
