@@ -896,7 +896,15 @@
           </label>
           <label class="field"
             >GitHub Token (gist scope only)
-            <input type="password" id="sync-token" placeholder="ghp_..." />
+
+            <form onsubmit="return false;">
+              <input
+                type="password"
+                id="sync-token"
+                placeholder="ghp_..."
+                autocomplete="off"
+              />
+            </form>
           </label>
         </div>
         <div class="btn-row" style="margin-bottom: 14px">
@@ -2207,6 +2215,7 @@
             )
             .join("") ||
           '<tr><td colspan="6" style="color:var(--muted);">No sessions logged yet.</td></tr>';
+        renderCharts();
       }
 
       function exportData() {
@@ -2538,11 +2547,7 @@
           : `<p style="color:var(--muted); font-size:0.85rem;">Complete a few drills to see your slowest modules.</p>`;
       }
 
-      const _origStatsForCharts = renderStats;
-      renderStats = function () {
-        _origStatsForCharts();
-        renderCharts();
-      };
+      renderCharts();
       // CHARTS END
       // ================= DAILY AUTO SCHEDULE =================
       const PLAN_PREF_KEY = "speedmath_plan_on";
