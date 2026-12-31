@@ -2187,7 +2187,7 @@
           db.sessions.reduce((s, x) => s + x.elapsedSec, 0) / 60,
         );
         document.getElementById("full-stats").innerHTML = `
-    <div class="stat-box"><div class="stat-label">Daily Streak</div><div class="stat-val">${db.streak.count} 🔥</div></div>
+    <div class="stat-box"><div class="stat-label">Daily Streak</div><div class="stat-val">${db.streak.count} </div></div>
     <div class="stat-box"><div class="stat-label">Total Sessions</div><div class="stat-val">${db.sessions.length}</div></div>
     <div class="stat-box"><div class="stat-label">Total Attempted</div><div class="stat-val">${totalQ}</div></div>
     <div class="stat-box"><div class="stat-label">Time Trained</div><div class="stat-val">${totalMin} min</div></div>
