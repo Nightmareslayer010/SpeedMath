@@ -1,0 +1,2227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpeedMath Pro — Competitive Exam Trainer</title>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --card: #181b24;
+        --card-hover: #1f2430;
+        --border: #2a2f3d;
+        --text: #eef1f6;
+        --muted: #8b94a7;
+        --accent: #4f8cff;
+        --accent-dim: rgba(79, 140, 255, 0.14);
+        --green: #22c55e;
+        --green-dim: rgba(34, 197, 94, 0.14);
+        --red: #ef4444;
+        --amber: #f59e0b;
+        --amber-dim: rgba(245, 158, 11, 0.14);
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        line-height: 1.5;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        background: #13161e;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .logo {
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: -0.3px;
+        cursor: pointer;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+      }
+      nav button {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid transparent;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      nav button.active,
+      nav button:hover {
+        color: var(--text);
+        background: var(--card);
+        border-color: var(--border);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 18px 60px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* Stats strip */
+      .stats-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .stat-val {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+
+      /* Banners */
+      .retry-banner {
+        background: var(--card);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        border-radius: var(--radius);
+        padding: 16px 20px;
+        margin-bottom: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .retry-banner h3 {
+        font-size: 1rem;
+        color: var(--amber);
+        margin-bottom: 2px;
+      }
+      .retry-banner p {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .level-banner {
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-top: 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .level-banner.up {
+        background: var(--green-dim);
+        border-color: rgba(34, 197, 94, 0.45);
+        color: var(--green);
+      }
+
+      /* Module Grid */
+      .section-title {
+        font-size: 0.95rem;
+        color: var(--muted);
+        margin: 18px 0 12px;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .module-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          transform 0.15s,
+          background 0.15s;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .module-card:hover {
+        border-color: var(--accent);
+        background: var(--card-hover);
+        transform: translateY(-2px);
+      }
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .module-card h3 {
+        font-size: 1.05rem;
+      }
+      .lvl-pill {
+        background: var(--green-dim);
+        color: var(--green);
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .module-card p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .badge-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .tag {
+        background: var(--accent-dim);
+        color: var(--accent);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+
+      /* Config & Active Drill Panel */
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .config-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin: 18px 0 22px;
+      }
+      label.field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      select,
+      input[type="number"],
+      input[type="text"] {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        outline: none;
+      }
+      select:focus,
+      input:focus {
+        border-color: var(--accent);
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        margin-bottom: 18px;
+        cursor: pointer;
+      }
+      .btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn:hover {
+        opacity: 0.92;
+      }
+      .btn-amber {
+        background: var(--amber);
+        color: #111;
+      }
+      .btn-secondary {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Drill HUD */
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+        font-weight: 600;
+      }
+      .hud-timer {
+        font-size: 1.3rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+      .hud-timer.untimed {
+        color: var(--amber);
+        font-size: 1rem;
+        background: var(--amber-dim);
+        padding: 4px 12px;
+        border-radius: 20px;
+      }
+      .question-box {
+        text-align: center;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .question-text {
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        word-break: break-word;
+      }
+      .question-sub {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .di-stack {
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 1.8rem;
+        text-align: right;
+        line-height: 1.35;
+        background: var(--bg);
+        padding: 14px 28px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .quad-box {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.8;
+        text-align: left;
+      }
+      .answer-input {
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+        font-size: 1.8rem !important;
+        font-weight: 700;
+        padding: 12px !important;
+        margin: 0 auto;
+        display: block;
+      }
+      .mcq-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .mcq-grid.single-col {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 10px auto 0;
+      }
+      .mcq-btn {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+      }
+      .mcq-btn:hover {
+        border-color: var(--accent);
+        background: var(--card-hover);
+      }
+      .mcq-key {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.78rem;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+      .feedback {
+        text-align: center;
+        min-height: 24px;
+        margin-top: 14px;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .ok {
+        color: var(--green);
+      }
+      .bad {
+        color: var(--red);
+      }
+
+      /* Audit & History Tables */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+      }
+      .pill-bad {
+        color: var(--red);
+        font-weight: 600;
+      }
+      .pill-ok {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .pill-slow {
+        color: var(--amber);
+        font-weight: 600;
+      }
+
+      @media (max-width: 600px) {
+        .question-text {
+          font-size: 1.65rem;
+        }
+        .mcq-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#13161e" />
+  </head>
+  <body>
+    <header>
+      <div class="logo" onclick="showView('home')">
+        Speed<span>Math</span> Pro
+      </div>
+      <nav>
+        <button id="nav-home" class="active" onclick="showView('home')">
+          Drills
+        </button>
+        <button id="nav-stats" onclick="showView('stats')">
+          Progress &amp; Backup
+        </button>
+        <button id="nav-sync" onclick="syncWithGist()">Sync</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HOME VIEW -->
+      <section id="view-home">
+        <div class="stats-strip" id="home-stats"></div>
+        <div id="retry-banner-wrap"></div>
+        <div class="section-title">CORE SPEED &amp; ARITHMETIC</div>
+        <div class="grid" id="core-grid"></div>
+        <div class="section-title">EXAM SPECIALS (BANKING / SSC / CAT)</div>
+        <div class="grid" id="extra-grid"></div>
+      </section>
+
+      <!-- CONFIG VIEW -->
+      <section id="view-config" class="hidden">
+        <div class="panel">
+          <h2 id="cfg-title">Module</h2>
+          <p
+            id="cfg-desc"
+            style="color: var(--muted); margin-top: 4px; font-size: 0.9rem"
+          ></p>
+
+          <div class="config-grid">
+            <label class="field">
+              Mode
+              <select id="cfg-mode" onchange="toggleModeInput()">
+                <option value="time">Timed Sprint</option>
+                <option value="count">Fixed Question Count</option>
+              </select>
+            </label>
+            <label class="field" id="cfg-time-wrap">
+              Duration (seconds)
+              <select id="cfg-duration">
+                <option value="60">60 sec</option>
+                <option value="120" selected>120 sec (Standard)</option>
+                <option value="180">180 sec</option>
+              </select>
+            </label>
+            <label class="field hidden" id="cfg-count-wrap">
+              Number of Questions
+              <select id="cfg-count">
+                <option value="10">10 Questions</option>
+                <option value="15" selected>15 Questions</option>
+                <option value="20">20 Questions</option>
+                <option value="30">30 Questions</option>
+              </select>
+            </label>
+            <label class="field" id="cfg-level-wrap">
+              Difficulty / Progression
+              <select id="cfg-level"></select>
+            </label>
+          </div>
+
+          <p
+            id="cfg-level-hint"
+            style="
+              color: var(--muted);
+              font-size: 0.82rem;
+              margin: -10px 0 18px;
+            "
+          ></p>
+
+          <label class="toggle-row" id="cfg-neg-wrap">
+            <input type="checkbox" id="cfg-neg" />
+            Enable Exam Negative Marking (-0.25 per wrong answer)
+          </label>
+
+          <div class="btn-row">
+            <button class="btn" onclick="startSession()">
+              Start Drill (Enter)
+            </button>
+            <button class="btn btn-secondary" onclick="showView('home')">
+              Back
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRILL VIEW -->
+      <section id="view-drill" class="hidden">
+        <div class="panel">
+          <div class="hud">
+            <div>
+              <span
+                id="hud-module"
+                style="color: var(--muted); font-size: 0.85rem"
+              ></span
+              ><br />
+              <span id="hud-progress">Q 1</span>
+            </div>
+            <div class="hud-timer" id="hud-timer">02:00</div>
+            <div style="text-align: right">
+              <span
+                id="hud-score-label"
+                style="color: var(--muted); font-size: 0.85rem"
+                >Score</span
+              ><br />
+              <span id="hud-score">0</span>
+            </div>
+          </div>
+
+          <div class="question-box" id="question-box"></div>
+
+          <div id="input-area">
+            <input
+              type="text"
+              id="ans-input"
+              class="answer-input"
+              autocomplete="off"
+              inputmode="decimal"
+              placeholder="Type answer..."
+            />
+            <p
+              id="input-hint"
+              style="
+                text-align: center;
+                color: var(--muted);
+                font-size: 0.8rem;
+                margin-top: 8px;
+              "
+            ></p>
+          </div>
+
+          <div id="mcq-area" class="hidden"></div>
+
+          <div class="feedback" id="drill-feedback"></div>
+
+          <div
+            style="
+              margin-top: 20px;
+              display: flex;
+              justify-content: space-between;
+            "
+          >
+            <button
+              class="btn btn-secondary"
+              onclick="skipQuestion()"
+              id="btn-skip"
+            >
+              Skip (Tab)
+            </button>
+            <button class="btn btn-danger" onclick="endSession()">
+              Finish Early
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUMMARY & AUDIT VIEW -->
+      <section id="view-summary" class="hidden">
+        <div class="panel" style="max-width: 820px">
+          <h2 id="sum-title">Session Complete — 2-Minute Audit</h2>
+          <div id="level-banner-wrap"></div>
+          <div
+            class="stats-strip"
+            id="sum-stats"
+            style="margin-top: 16px"
+          ></div>
+
+          <div class="section-title">
+            SLOWEST QUESTIONS (REVIEW THESE MENTALLY)
+          </div>
+          <div style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Time</th>
+                  <th>Your Ans</th>
+                  <th>Correct</th>
+                </tr>
+              </thead>
+              <tbody id="audit-slow"></tbody>
+            </table>
+          </div>
+
+          <div id="audit-wrong-wrap" class="hidden">
+            <div class="section-title">MISTAKES &amp; SKIPPED</div>
+            <div style="overflow-x: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Question</th>
+                    <th>Time</th>
+                    <th>Your Ans</th>
+                    <th>Correct</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-wrong"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 24px">
+            <button class="btn" id="btn-run-again" onclick="runAgain()">
+              Run Again
+            </button>
+            <button
+              class="btn btn-amber hidden"
+              id="btn-retry-now"
+              onclick="startRetrySession()"
+            >
+              Practice Slow/Missed Now (Untimed)
+            </button>
+            <button class="btn btn-secondary" onclick="showView('home')">
+              All Drills
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS & BACKUP VIEW -->
+      <section id="view-stats" class="hidden">
+        <!-- GIST TOKEN -->
+        <div class="config-grid" style="margin: 12px 0">
+          <label class="field"
+            >GitHub Gist ID
+            <input type="text" id="sync-gist-id" placeholder="Paste Gist ID" />
+          </label>
+          <label class="field"
+            >GitHub Token (gist scope only)
+            <input type="password" id="sync-token" placeholder="ghp_..." />
+          </label>
+        </div>
+        <div class="btn-row" style="margin-bottom: 14px">
+          <button class="btn" onclick="saveSyncConfig()">
+            Save Sync Settings
+          </button>
+          <button class="btn btn-secondary" onclick="syncWithGist()">
+            Sync Now
+          </button>
+        </div>
+        <p
+          id="sync-status"
+          style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px"
+        ></p>
+        <!-- GIST TOKEN END -->
+
+        <div class="stats-strip" id="full-stats"></div>
+
+        <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+          <h3>Personal Bests &amp; Levels by Module</h3>
+          <div style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Module</th>
+                  <th>Level</th>
+                  <th>Sessions</th>
+                  <th>Best QPM</th>
+                  <th>Best Accuracy</th>
+                </tr>
+              </thead>
+              <tbody id="pb-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+          <h3>Recent Sessions (Last 20)</h3>
+          <div style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Module</th>
+                  <th>Lv.</th>
+                  <th>Score</th>
+                  <th>Accuracy</th>
+                  <th>Speed (QPM)</th>
+                </tr>
+              </thead>
+              <tbody id="history-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width: 100%">
+          <h3>Data Backup &amp; Sync</h3>
+          <p
+            style="color: var(--muted); font-size: 0.88rem; margin: 6px 0 14px"
+          >
+            Data is stored locally in this browser. Export a backup file to save
+            your progress or move it to another device.
+          </p>
+          <div class="btn-row">
+            <button class="btn" onclick="exportData()">
+              Export Backup (.json)
+            </button>
+            <button
+              class="btn btn-secondary"
+              onclick="document.getElementById('import-file').click()"
+            >
+              Import Backup
+            </button>
+            <input
+              type="file"
+              id="import-file"
+              accept=".json"
+              class="hidden"
+              onchange="importData(event)"
+            />
+            <button class="btn btn-danger" onclick="resetData()">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // ================= STORAGE =================
+      const STORAGE_KEY = "speedmath_pro_v1";
+      const SLOW_THRESHOLD_SEC = 10;
+      const STREAK_TO_PROMOTE = 3;
+      let db = loadDB();
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed.retryQueue)) parsed.retryQueue = [];
+            if (!parsed.levels || typeof parsed.levels !== "object")
+              parsed.levels = {};
+            return parsed;
+          }
+        } catch (e) {}
+        return {
+          sessions: [],
+          streak: { count: 0, lastDate: null },
+          retryQueue: [],
+          levels: {},
+        };
+      }
+      function saveDB() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+      function getModLevelObj(modId) {
+        if (!db.levels[modId]) db.levels[modId] = { level: 1, streak: 0 };
+        return db.levels[modId];
+      }
+      function getTodayRetries() {
+        const t = todayStr();
+        db.retryQueue = (db.retryQueue || []).filter((item) => item.date === t);
+        return db.retryQueue;
+      }
+      function addToRetryQueue(modName, qObj, timeSec, reason) {
+        const t = todayStr();
+        const list = getTodayRetries();
+        if (!list.some((item) => item.q.plain === qObj.plain)) {
+          list.push({ date: t, modName, q: qObj, timeSec, reason });
+          saveDB();
+        }
+      }
+      function removeFromRetryQueue(plain) {
+        db.retryQueue = getTodayRetries().filter(
+          (item) => item.q.plain !== plain,
+        );
+        saveDB();
+      }
+      function updateStreak() {
+        const today = todayStr();
+        if (db.streak.lastDate === today) return;
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+        db.streak.count = db.streak.lastDate === yStr ? db.streak.count + 1 : 1;
+        db.streak.lastDate = today;
+      }
+
+      // ================= MODULES =================
+      const MODULES = [
+        {
+          id: "zetamac",
+          group: "core",
+          name: "Zetamac Arithmetic Sprint",
+          tag: "Auto-Advance",
+          desc: "Pure mental reflexes: left-to-right ±, tables to 30, 2×2 splits, and clean division.",
+          inputType: "exact",
+          supportsNeg: false,
+          targetQpm: 12,
+          targetAcc: 90,
+        },
+        {
+          id: "percentages",
+          group: "core",
+          name: "Percentages & Ugly Fractions",
+          tag: "±1% Tolerance",
+          desc: "Random % extraction, ugly fraction-to-% estimation, and % change calculations.",
+          inputType: "approx",
+          supportsNeg: false,
+          targetQpm: 5,
+          targetAcc: 80,
+        },
+        {
+          id: "bodmas",
+          group: "core",
+          name: "Mixed BODMAS Chains",
+          tag: "Auto-Advance",
+          desc: "1-line simplification combining squares, cubes, percentages, and multiplication.",
+          inputType: "exact",
+          supportsNeg: false,
+          targetQpm: 5,
+          targetAcc: 85,
+        },
+        {
+          id: "di_add",
+          group: "core",
+          name: "DI Column Addition",
+          tag: "Auto-Advance",
+          desc: "Stacked 4–5 number mental column additions — the #1 Data Interpretation bottleneck.",
+          inputType: "exact",
+          supportsNeg: false,
+          targetQpm: 5,
+          targetAcc: 85,
+        },
+        {
+          id: "approx_mcq",
+          group: "extra",
+          name: "MCQ Approximation",
+          tag: "Keys 1-4",
+          desc: "Messy decimals and products with realistic options for rounding & unit-digit elimination.",
+          inputType: "mcq",
+          supportsNeg: true,
+          targetQpm: 5,
+          targetAcc: 80,
+        },
+        {
+          id: "frac_comp",
+          group: "extra",
+          name: "Fraction Comparison",
+          tag: "Keys 1-2",
+          desc: "Rapidly compare two awkward fractions using cross-multiplication or gap analysis.",
+          inputType: "mcq",
+          supportsNeg: true,
+          targetQpm: 8,
+          targetAcc: 85,
+        },
+        {
+          id: "roots",
+          group: "extra",
+          name: "Square & Cube Roots",
+          tag: "Mixed",
+          desc: "Exact square/cube roots (up to 99² / 99³) plus non-perfect square root estimation.",
+          inputType: "mixed",
+          supportsNeg: false,
+          targetQpm: 7,
+          targetAcc: 85,
+        },
+        {
+          id: "quadratic",
+          group: "extra",
+          name: "Quadratic Equations (x vs y)",
+          tag: "Keys 1-5",
+          desc: "Classic Banking/SSC Prelims root comparison using sign & factor shortcuts.",
+          inputType: "mcq",
+          supportsNeg: true,
+          targetQpm: 5,
+          targetAcc: 85,
+        },
+        {
+          id: "shortcuts",
+          group: "extra",
+          name: "Pattern & Shortcut Triggers",
+          tag: "Mixed",
+          desc: "×/÷ 5, 25, 125; ×11; 1000−X; N5²; near-50/100 base math & denominator shifting.",
+          inputType: "mixed",
+          supportsNeg: false,
+          targetQpm: 10,
+          targetAcc: 85,
+        },
+      ];
+
+      // ================= MATH HELPERS (LEVELS 1–5) =================
+      const rand = (min, max) =>
+        Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (arr) => arr[rand(0, arr.length - 1)];
+
+      function genQuestion(modId, lvl) {
+        const L = Math.max(1, Math.min(5, Number(lvl) || 1));
+
+        if (modId === "zetamac") {
+          const op = pick(
+            L >= 4 ? ["+", "-", "×", "×", "÷"] : ["+", "-", "×", "÷"],
+          );
+          if (op === "+") {
+            const maxA = [150, 250, 500, 800, 999][L - 1];
+            const minA = [15, 25, 60, 110, 150][L - 1];
+            const a = rand(minA, maxA),
+              b = rand(minA, maxA);
+            return {
+              html: `${a} + ${b}`,
+              plain: `${a} + ${b}`,
+              ans: a + b,
+              type: "exact",
+            };
+          }
+          if (op === "-") {
+            const maxA = [160, 260, 550, 850, 999][L - 1];
+            const minA = [35, 50, 120, 200, 250][L - 1];
+            const a = rand(minA, maxA);
+            const b = rand(Math.max(12, Math.floor(minA * 0.4)), a - 7);
+            return {
+              html: `${a} − ${b}`,
+              plain: `${a} - ${b}`,
+              ans: a - b,
+              type: "exact",
+            };
+          }
+          if (op === "×") {
+            const aMax = [30, 30, 50, 75, 99][L - 1];
+            const bMin = [3, 6, 8, 12, 12][L - 1];
+            const bMax = [19, 30, 35, 65, 99][L - 1];
+            const a = rand(12, aMax),
+              b = rand(bMin, bMax);
+            return {
+              html: `${a} × ${b}`,
+              plain: `${a} × ${b}`,
+              ans: a * b,
+              type: "exact",
+            };
+          }
+          const bMax = [19, 25, 29, 32, 39][L - 1];
+          const qMax = [19, 25, 29, 35, 45][L - 1];
+          const b = rand(6, bMax),
+            q = rand(4, qMax);
+          const a = b * q;
+          return {
+            html: `${a} ÷ ${b}`,
+            plain: `${a} ÷ ${b}`,
+            ans: q,
+            type: "exact",
+          };
+        }
+
+        if (modId === "percentages") {
+          const sub = pick(["extract", "ugly_frac", "pct_change"]);
+          if (sub === "extract") {
+            const pPool =
+              L <= 2
+                ? [12, 15, 18, 24, 35, 45, 55, 65, 12.5, 37.5]
+                : [14, 17, 23, 27, 34, 38, 43, 62, 74, 83, 112.5];
+            const p = pick(pPool);
+            const base = L <= 2 ? rand(4, 35) * 20 : rand(12, 45 + L * 12) * 10;
+            const ans = Number(((p * base) / 100).toFixed(2));
+            return {
+              html: `${p}% of ${base}`,
+              plain: `${p}% of ${base}`,
+              ans,
+              tol: 0.5,
+              type: "approx",
+              hint: "Press Enter to submit (exact or within ±0.5)",
+            };
+          }
+          if (sub === "ugly_frac") {
+            const denMax = [300, 550, 850, 1150, 1450][L - 1];
+            const denMin = [90, 140, 220, 320, 420][L - 1];
+            const den = rand(denMin, denMax);
+            const num = rand(Math.floor(den * 0.12), Math.floor(den * 0.92));
+            const ans = Number(((num / den) * 100).toFixed(1));
+            return {
+              html: `${num} / ${den}  =  ? %`,
+              plain: `${num}/${den} in %`,
+              ans,
+              tol: 1.0,
+              type: "approx",
+              hint: "Estimate percentage within ±1% and press Enter",
+            };
+          }
+          const oldV = rand(60 + L * 40, 250 + L * 150);
+          const delta =
+            rand(Math.floor(oldV * 0.1), Math.floor(oldV * 0.65)) *
+            pick([1, -1]);
+          const newV = oldV + delta;
+          const ans = Number(((Math.abs(delta) / oldV) * 100).toFixed(1));
+          const dir = delta > 0 ? "Increase" : "Decrease";
+          return {
+            html: `${oldV} → ${newV}`,
+            sub: `Find % ${dir}`,
+            plain: `% ${dir}: ${oldV} → ${newV}`,
+            ans,
+            tol: 1.0,
+            type: "approx",
+            hint: "Enter % value (positive, within ±1%) and press Enter",
+          };
+        }
+
+        if (modId === "bodmas") {
+          const pattern = pick([1, 2, 3]);
+          if (pattern === 1) {
+            const p = pick([15, 20, 25, 30, 40, 45, 60, 75]);
+            const base = rand(4, 14 + L * 4) * 20;
+            const sq = rand(11, 22 + L * 5);
+            const a = rand(11, 18 + L * 3),
+              b = rand(6, 12 + L * 2);
+            const val = (p * base) / 100 + sq * sq - a * b;
+            if (val < 0) return genQuestion(modId, L);
+            return {
+              html: `${p}% of ${base} + ${sq}² − ${a}×${b}`,
+              plain: `${p}% of ${base} + ${sq}² - ${a}×${b}`,
+              ans: val,
+              type: "exact",
+            };
+          }
+          if (pattern === 2) {
+            const c = rand(4, 10 + L * 2);
+            const sq = rand(12, 22 + L * 4);
+            const add = rand(45, 200 + L * 60);
+            const val = c * c * c - sq * sq + add;
+            if (val < 0) return genQuestion(modId, L);
+            return {
+              html: `${c}³ − ${sq}² + ${add}`,
+              plain: `${c}³ - ${sq}² + ${add}`,
+              ans: val,
+              type: "exact",
+            };
+          }
+          const d = rand(7, 16 + L * 3),
+            q = rand(12, 22 + L * 4);
+          const n = d * q;
+          const m1 = rand(12, 20 + L * 3),
+            m2 = rand(6, 12 + L * 2);
+          const val = q + m1 * m2;
+          return {
+            html: `${n} ÷ ${d} + ${m1} × ${m2}`,
+            plain: `${n} ÷ ${d} + ${m1} × ${m2}`,
+            ans: val,
+            type: "exact",
+          };
+        }
+
+        if (modId === "di_add") {
+          const count = L >= 4 ? 5 : 4;
+          const maxN = [399, 699, 999, 1299, 1599][L - 1];
+          const nums = [];
+          for (let i = 0; i < count; i++) nums.push(rand(110, maxN));
+          const sum = nums.reduce((a, b) => a + b, 0);
+          return {
+            customHtml: `<div class="di-stack">${nums.join("<br>")}</div>`,
+            sub: "Add all numbers mentally",
+            plain: nums.join(" + "),
+            ans: sum,
+            type: "exact",
+          };
+        }
+
+        if (modId === "approx_mcq") {
+          const a =
+            rand(14, 35 + L * 12) + pick([-0.08, -0.04, 0.03, 0.09, 0.12]);
+          const b = rand(11, 22 + L * 6) + pick([-0.07, 0.04, 0.11, -0.12]);
+          const c = rand(120, 400 + L * 90) + pick([0.88, 0.14, 0.92]);
+          const exact = Math.round(
+            Math.round(a) * Math.round(b) + Math.round(c),
+          );
+          const spread = L >= 4 ? pick([15, 25, 35]) : pick([35, 50, 75]);
+          const optsSet = new Set([exact]);
+          while (optsSet.size < 4) {
+            const offset = pick([-2, -1, 1, 2, 3]) * spread + pick([-5, 0, 5]);
+            if (exact + offset > 0) optsSet.add(exact + offset);
+          }
+          const options = Array.from(optsSet).sort(() => Math.random() - 0.5);
+          return {
+            html: `${a.toFixed(2)} × ${b.toFixed(2)} + ${c.toFixed(2)} ≈ ?`,
+            plain: `${a.toFixed(2)} × ${b.toFixed(2)} + ${c.toFixed(2)}`,
+            options: options.map(String),
+            ans: String(exact),
+            type: "mcq",
+          };
+        }
+
+        if (modId === "frac_comp") {
+          const dMax = [25, 35, 45, 55, 69][L - 1];
+          const d1 = rand(12, dMax);
+          const n1 = rand(Math.floor(d1 * 0.25), Math.floor(d1 * 0.85));
+          const d2 = rand(12, dMax);
+          const n2 =
+            Math.round((n1 / d1) * d2) +
+            pick(L >= 4 ? [-1, 1] : [-2, -1, 1, 2]);
+          if (n2 <= 1 || n2 >= d2 || n1 * d2 === n2 * d1)
+            return genQuestion(modId, L);
+          const leftBigger = n1 / d1 > n2 / d2;
+          const opts = [`${n1} / ${d1}`, `${n2} / ${d2}`];
+          return {
+            html: `${n1}/${d1}   vs   ${n2}/${d2}`,
+            sub: "Which fraction is LARGER?",
+            plain: `${n1}/${d1} vs ${n2}/${d2}`,
+            options: opts,
+            ans: leftBigger ? opts[0] : opts[1],
+            type: "mcq",
+          };
+        }
+
+        if (modId === "roots") {
+          const sub = pick(["sq_exact", "cb_exact", "sq_est"]);
+          if (sub === "sq_exact") {
+            const r = rand(15 + L * 4, 49 + L * 10);
+            return {
+              html: `√${r * r}`,
+              plain: `√${r * r}`,
+              ans: r,
+              type: "exact",
+            };
+          }
+          if (sub === "cb_exact") {
+            const r = rand(11 + L * 2, 39 + L * 12);
+            return {
+              html: `∛${r * r * r}`,
+              plain: `∛${r * r * r}`,
+              ans: r,
+              type: "exact",
+            };
+          }
+          const base = rand(11, 20 + L * 6);
+          const n = base * base + rand(2, base * 2 - 2);
+          const ans = Number(Math.sqrt(n).toFixed(1));
+          return {
+            html: `√${n}  ≈ ?`,
+            plain: `√${n}`,
+            ans,
+            tol: 0.25,
+            type: "approx",
+            hint: "Estimate to 1 decimal place (±0.25) and press Enter",
+          };
+        }
+
+        if (modId === "quadratic") {
+          const makeEq = (v) => {
+            const p = L <= 2 ? 1 : L === 3 ? pick([1, 2]) : pick([1, 2, 3]);
+            const r = L >= 4 ? pick([1, 2]) : 1;
+            const lim = 7 + L * 2;
+            let q = rand(-lim, lim);
+            if (q === 0) q = 3;
+            let s = rand(-lim, lim);
+            if (s === 0) s = -4;
+            const a = p * r;
+            const b = p * s + q * r;
+            const c = q * s;
+            const r1 = -q / p,
+              r2 = -s / r;
+            const fmtTerm = (coef, sym, first) => {
+              if (coef === 0) return "";
+              const sign =
+                coef > 0 ? (first ? "" : " + ") : first ? "−" : " − ";
+              const abs = Math.abs(coef);
+              const num = abs === 1 && sym ? "" : abs;
+              return `${sign}${num}${sym}`;
+            };
+            const eq = `${fmtTerm(a, v + "²", true)}${fmtTerm(b, v, false)}${fmtTerm(c, "", false)} = 0`;
+            return { eq, min: Math.min(r1, r2), max: Math.max(r1, r2) };
+          };
+          const X = makeEq("x"),
+            Y = makeEq("y");
+          let ansIdx = 4;
+          if (X.min > Y.max) ansIdx = 0;
+          else if (X.max < Y.min) ansIdx = 1;
+          else if (
+            X.min >= Y.max &&
+            !(X.min === X.max && Y.min === Y.max && X.min === Y.min)
+          )
+            ansIdx = 2;
+          else if (
+            X.max <= Y.min &&
+            !(X.min === X.max && Y.min === Y.max && X.min === Y.min)
+          )
+            ansIdx = 3;
+
+          const opts = [
+            "x > y",
+            "x < y",
+            "x ≥ y",
+            "x ≤ y",
+            "x = y or No Relation (CND)",
+          ];
+          return {
+            customHtml: `<div class="quad-box">I. &nbsp;${X.eq}<br>II. ${Y.eq}</div>`,
+            plain: `${X.eq} | ${Y.eq}`,
+            options: opts,
+            ans: opts[ansIdx],
+            singleCol: true,
+            type: "mcq",
+          };
+        }
+
+        if (modId === "shortcuts") {
+          const heavy = L >= 4;
+          const pool = [
+            "mul5",
+            "div5",
+            "mul25",
+            "div25",
+            "mul125",
+            "div125",
+            "mul11",
+            "mul11",
+            "base_sub",
+            "sq5",
+            "sq100",
+            "base_mul",
+            "base_mul",
+            "denom_shift",
+            "denom_shift",
+            "copy_mul",
+          ];
+          const sub = pick(pool);
+
+          if (sub === "mul5") {
+            const a = rand(14, 120 * L);
+            return {
+              html: `${a} × 5`,
+              plain: `${a} × 5`,
+              ans: a * 5,
+              type: "exact",
+            };
+          }
+          if (sub === "div5") {
+            const a = rand(12, 95 * L);
+            return {
+              html: `${a} ÷ 5`,
+              plain: `${a} ÷ 5`,
+              ans: Number((a / 5).toFixed(2)),
+              type: "exact",
+            };
+          }
+          if (sub === "mul25") {
+            const a = L <= 2 ? rand(6, 36) * 4 : rand(18, 55 * L);
+            return {
+              html: `${a} × 25`,
+              plain: `${a} × 25`,
+              ans: a * 25,
+              type: "exact",
+            };
+          }
+          if (sub === "div25") {
+            const a = L <= 2 ? rand(6, 48) * 25 : rand(12, 40 * L) * 5;
+            return {
+              html: `${a} ÷ 25`,
+              plain: `${a} ÷ 25`,
+              ans: Number((a / 25).toFixed(2)),
+              type: "exact",
+            };
+          }
+          if (sub === "mul125") {
+            const a = L <= 2 ? rand(4, 24) * 8 : rand(14, 22 * L);
+            return {
+              html: `${a} × 125`,
+              plain: `${a} × 125`,
+              ans: a * 125,
+              type: "exact",
+            };
+          }
+          if (sub === "div125") {
+            const a = L <= 2 ? rand(3, 20) * 125 : rand(6, 12 * L) * 25;
+            return {
+              html: `${a} ÷ 125`,
+              plain: `${a} ÷ 125`,
+              ans: Number((a / 125).toFixed(2)),
+              type: "exact",
+            };
+          }
+          if (sub === "mul11") {
+            const a = L === 1 ? rand(14, 98) : rand(112, 220 * L - 100);
+            return {
+              html: `${a} × 11`,
+              plain: `${a} × 11`,
+              ans: a * 11,
+              type: "exact",
+            };
+          }
+          if (sub === "copy_mul") {
+            const kind = pick([101, 1001, 10101]);
+            const a = kind === 1001 ? rand(112, 987) : rand(12, 98);
+            return {
+              html: `${a} × ${kind}`,
+              plain: `${a} × ${kind}`,
+              ans: a * kind,
+              type: "exact",
+            };
+          }
+          if (sub === "base_sub") {
+            const base = heavy ? 10000 : 1000;
+            const a = heavy ? rand(1111, 8999) : rand(111, 899);
+            return {
+              html: `${base} − ${a}`,
+              plain: `${base} - ${a}`,
+              ans: base - a,
+              type: "exact",
+            };
+          }
+          if (sub === "sq5") {
+            const n = rand(2, 7 + L * 2) * 10 + 5;
+            return { html: `${n}²`, plain: `${n}²`, ans: n * n, type: "exact" };
+          }
+          if (sub === "sq100") {
+            const gap = pick([
+              -12, -11, -9, -8, -7, -6, -4, -3, -2, 2, 3, 4, 6, 7, 8, 9, 11, 12,
+            ]);
+            const n = 100 + gap;
+            return { html: `${n}²`, plain: `${n}²`, ans: n * n, type: "exact" };
+          }
+          if (sub === "base_mul") {
+            const base = pick([50, 100]);
+            const maxGap = 5 + L * 2;
+            const sign = pick([-1, 1]);
+            const a = base + sign * rand(2, maxGap);
+            const b = base + (L >= 4 ? pick([-1, 1]) : sign) * rand(2, maxGap);
+            return {
+              html: `${a} × ${b}`,
+              plain: `${a} × ${b}`,
+              ans: a * b,
+              type: "exact",
+            };
+          }
+          const den = pick([48, 49, 51, 52, 97, 98, 99, 101, 102, 103]);
+          const num = den < 60 ? rand(115, 485) : rand(180, 960);
+          const ans = Number((num / den).toFixed(2));
+          return {
+            html: `${num} ÷ ${den}  ≈ ?`,
+            sub: "Use Denominator Shifting",
+            plain: `${num} ÷ ${den}`,
+            ans,
+            tol: 0.3,
+            type: "approx",
+            hint: "Estimate within ±0.3 and press Enter",
+          };
+        }
+      }
+
+      // ================= APP STATE =================
+      let activeMod = null;
+      let session = null;
+      let timerInt = null;
+
+      function showView(name, push = true) {
+        clearInterval(timerInt);
+        ["home", "config", "drill", "summary", "stats"].forEach((v) => {
+          document
+            .getElementById("view-" + v)
+            .classList.toggle("hidden", v !== name);
+        });
+        document
+          .getElementById("nav-home")
+          .classList.toggle("active", name !== "stats");
+        document
+          .getElementById("nav-stats")
+          .classList.toggle("active", name === "stats");
+        if (name === "home") renderHome();
+        if (name === "stats") renderStats();
+        if (push) history.pushState({ view: name }, "", "#" + name);
+      }
+      window.addEventListener("popstate", (e) => {
+        showView(e.state?.view || "home", false);
+      });
+      history.replaceState({ view: "home" }, "", "#home");
+
+      function renderHome() {
+        const totalQ = db.sessions.reduce((s, x) => s + x.attempted, 0);
+        const totalMin = Math.round(
+          db.sessions.reduce((s, x) => s + x.elapsedSec, 0) / 60,
+        );
+        const avgAcc = db.sessions.length
+          ? Math.round(
+              db.sessions.reduce((s, x) => s + x.accuracy, 0) /
+                db.sessions.length,
+            )
+          : 0;
+
+        document.getElementById("home-stats").innerHTML = `
+    <div class="stat-box"><div class="stat-label">Daily Streak</div><div class="stat-val">${db.streak.count} 🔥</div></div>
+    <div class="stat-box"><div class="stat-label">Questions Solved</div><div class="stat-val">${totalQ}</div></div>
+    <div class="stat-box"><div class="stat-label">Avg Accuracy</div><div class="stat-val">${avgAcc}%</div></div>
+    <div class="stat-box"><div class="stat-label">Practice Time</div><div class="stat-val">${totalMin} min</div></div>
+  `;
+
+        const retries = getTodayRetries();
+        document.getElementById("retry-banner-wrap").innerHTML = retries.length
+          ? `
+    <div class="retry-banner">
+      <div>
+        <h3>Today's Retry Queue — ${retries.length} Question${retries.length > 1 ? "s" : ""}</h3>
+        <p>Untimed practice for today's missed, skipped, or slow (&gt;${SLOW_THRESHOLD_SEC}s) questions. Cleared once you nail them.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="startRetrySession()">Start Untimed Retry</button>
+      </div>
+    </div>
+  `
+          : "";
+
+        const makeCard = (m) => {
+          const modSessions = db.sessions.filter((s) => s.modId === m.id);
+          const best = modSessions.length
+            ? Math.max(...modSessions.map((s) => s.qpm)).toFixed(1) + " QPM"
+            : "No runs yet";
+          const lvlObj = getModLevelObj(m.id);
+          return `
+      <div class="module-card" onclick="openConfig('${m.id}')">
+        <div>
+          <div class="card-top">
+            <h3>${m.name}</h3>
+            <span class="lvl-pill">Lv. ${lvlObj.level}</span>
+          </div>
+          <p>${m.desc}</p>
+        </div>
+        <div class="badge-row">
+          <span class="tag">${m.tag}</span>
+          <span>Best: ${best}</span>
+        </div>
+      </div>`;
+        };
+        document.getElementById("core-grid").innerHTML = MODULES.filter(
+          (m) => m.group === "core",
+        )
+          .map(makeCard)
+          .join("");
+        document.getElementById("extra-grid").innerHTML = MODULES.filter(
+          (m) => m.group === "extra",
+        )
+          .map(makeCard)
+          .join("");
+      }
+
+      function openConfig(modId) {
+        activeMod = MODULES.find((m) => m.id === modId);
+        const lvlObj = getModLevelObj(modId);
+
+        document.getElementById("cfg-title").textContent = activeMod.name;
+        document.getElementById("cfg-desc").textContent = activeMod.desc;
+        document
+          .getElementById("cfg-neg-wrap")
+          .classList.toggle("hidden", !activeMod.supportsNeg);
+        if (!activeMod.supportsNeg)
+          document.getElementById("cfg-neg").checked = false;
+
+        const sel = document.getElementById("cfg-level");
+        sel.innerHTML = `
+    <option value="auto" selected>Auto-Progression (Currently Lv. ${lvlObj.level})</option>
+    <option value="1">Manual: Level 1 (Starter)</option>
+    <option value="2">Manual: Level 2 (Standard)</option>
+    <option value="3">Manual: Level 3 (Intermediate)</option>
+    <option value="4">Manual: Level 4 (Advanced)</option>
+    <option value="5">Manual: Level 5 (Heavy Lifting)</option>
+  `;
+
+        const hint = document.getElementById("cfg-level-hint");
+        hint.textContent =
+          lvlObj.level < 5
+            ? `Auto-level benchmark: hit ≥ ${activeMod.targetQpm} QPM & ≥ ${activeMod.targetAcc}% accuracy ${STREAK_TO_PROMOTE} times in a row (${lvlObj.streak}/${STREAK_TO_PROMOTE} done).`
+            : `Max Level 5 unlocked! You can stay on Auto or pick any manual level.`;
+
+        showView("config");
+      }
+
+      function toggleModeInput() {
+        const isTime = document.getElementById("cfg-mode").value === "time";
+        document
+          .getElementById("cfg-time-wrap")
+          .classList.toggle("hidden", !isTime);
+        document
+          .getElementById("cfg-count-wrap")
+          .classList.toggle("hidden", isTime);
+      }
+
+      // ================= DRILL ENGINE =================
+      function startSession() {
+        const mode = document.getElementById("cfg-mode").value;
+        const duration = Number(document.getElementById("cfg-duration").value);
+        const targetCount = Number(document.getElementById("cfg-count").value);
+        const levelChoice = document.getElementById("cfg-level").value;
+        const isAutoLevel = levelChoice === "auto";
+        const effectiveLevel = isAutoLevel
+          ? getModLevelObj(activeMod.id).level
+          : Number(levelChoice);
+        const neg = document.getElementById("cfg-neg").checked;
+
+        session = {
+          isRetry: false,
+          modId: activeMod.id,
+          modName: activeMod.name,
+          mode,
+          duration,
+          targetCount,
+          isAutoLevel,
+          level: effectiveLevel,
+          neg,
+          startTime: Date.now(),
+          qStartTime: Date.now(),
+          score: 0,
+          correct: 0,
+          wrong: 0,
+          skipped: 0,
+          logs: [],
+          current: null,
+        };
+
+        showView("drill");
+        document.getElementById("hud-module").textContent =
+          `${activeMod.name} (Lv. ${effectiveLevel}${isAutoLevel ? " Auto" : ""})`;
+        document.getElementById("hud-score-label").textContent = "Score";
+        document.getElementById("hud-timer").classList.remove("untimed");
+        document.getElementById("drill-feedback").innerHTML = "";
+        nextQuestion();
+
+        clearInterval(timerInt);
+        timerInt = setInterval(tickTimer, 200);
+        tickTimer();
+      }
+
+      function startRetrySession() {
+        const list = getTodayRetries();
+        if (!list.length) {
+          showView("home");
+          return;
+        }
+
+        session = {
+          isRetry: true,
+          modId: "retry",
+          modName: "Today's Untimed Retry",
+          mode: "retry",
+          queue: list.map((item) => ({ ...item })),
+          queueIdx: 0,
+          targetCount: list.length,
+          startTime: Date.now(),
+          qStartTime: Date.now(),
+          score: 0,
+          correct: 0,
+          wrong: 0,
+          skipped: 0,
+          logs: [],
+          current: null,
+        };
+
+        showView("drill");
+        document.getElementById("hud-module").textContent =
+          "Today's Retry Queue";
+        document.getElementById("hud-score-label").textContent = "Cleared";
+        const tEl = document.getElementById("hud-timer");
+        tEl.textContent = "UNTIMED";
+        tEl.classList.add("untimed");
+        document.getElementById("drill-feedback").innerHTML = "";
+        nextQuestion();
+      }
+
+      function runAgain() {
+        if (session && session.isRetry) startRetrySession();
+        else startSession();
+      }
+
+      function tickTimer() {
+        if (!session || session.isRetry) return;
+        const elapsed = (Date.now() - session.startTime) / 1000;
+        if (session.mode === "time") {
+          const rem = Math.max(0, session.duration - elapsed);
+          const m = Math.floor(rem / 60),
+            s = Math.floor(rem % 60);
+          document.getElementById("hud-timer").textContent =
+            `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          if (rem <= 0) endSession();
+        } else {
+          const m = Math.floor(elapsed / 60),
+            s = Math.floor(elapsed % 60);
+          document.getElementById("hud-timer").textContent =
+            `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+      }
+
+      function nextQuestion() {
+        if (session.isRetry) {
+          if (session.queueIdx >= session.queue.length) {
+            endSession();
+            return;
+          }
+          const item = session.queue[session.queueIdx++];
+          session.current = item.q;
+          document.getElementById("hud-module").textContent =
+            `Retry (${item.modName})`;
+          document.getElementById("hud-progress").textContent =
+            `Q ${session.queueIdx} / ${session.targetCount}`;
+          document.getElementById("hud-score").textContent =
+            `${session.correct} / ${session.targetCount}`;
+        } else {
+          if (
+            session.mode === "count" &&
+            session.logs.length >= session.targetCount
+          ) {
+            endSession();
+            return;
+          }
+          session.current = genQuestion(session.modId, session.level);
+          const qNum = session.logs.length + 1;
+          document.getElementById("hud-progress").textContent =
+            session.mode === "count"
+              ? `Q ${qNum} / ${session.targetCount}`
+              : `Q ${qNum}`;
+          document.getElementById("hud-score").textContent = Number(
+            session.score.toFixed(2),
+          );
+        }
+
+        session.qStartTime = Date.now();
+        const q = session.current;
+
+        const qBox = document.getElementById("question-box");
+        qBox.innerHTML = q.customHtml
+          ? `${q.customHtml}${q.sub ? `<div class="question-sub">${q.sub}</div>` : ""}`
+          : `<div class="question-text">${q.html}</div>${q.sub ? `<div class="question-sub">${q.sub}</div>` : ""}`;
+
+        const inputArea = document.getElementById("input-area");
+        const mcqArea = document.getElementById("mcq-area");
+        const ansInput = document.getElementById("ans-input");
+
+        if (q.type === "mcq") {
+          inputArea.classList.add("hidden");
+          mcqArea.classList.remove("hidden");
+          mcqArea.innerHTML =
+            `<div class="mcq-grid ${q.singleCol ? "single-col" : ""}">` +
+            q.options
+              .map(
+                (opt, idx) =>
+                  `<button class="mcq-btn" onclick="submitMCQ(${idx})"><span class="mcq-key">${idx + 1}</span><span>${opt}</span></button>`,
+              )
+              .join("") +
+            `</div>`;
+        } else {
+          mcqArea.classList.add("hidden");
+          inputArea.classList.remove("hidden");
+          ansInput.value = "";
+          ansInput.focus();
+          document.getElementById("input-hint").textContent =
+            q.type === "exact"
+              ? "Auto-advances on exact answer"
+              : q.hint || "Press Enter to submit";
+        }
+      }
+
+      function recordAnswer(isCorrect, userAns, skipped = false) {
+        const timeSec = Number(
+          ((Date.now() - session.qStartTime) / 1000).toFixed(2),
+        );
+        const qObj = session.current;
+
+        session.logs.push({
+          plain: qObj.plain,
+          timeSec,
+          userAns: skipped ? "Skipped" : String(userAns),
+          correctAns: String(qObj.ans),
+          isCorrect,
+          skipped,
+        });
+
+        if (session.isRetry) {
+          if (isCorrect) removeFromRetryQueue(qObj.plain);
+        } else {
+          if (!isCorrect || skipped) {
+            addToRetryQueue(
+              session.modName,
+              qObj,
+              timeSec,
+              skipped ? "Skipped" : "Wrong",
+            );
+          } else if (timeSec > SLOW_THRESHOLD_SEC) {
+            addToRetryQueue(
+              session.modName,
+              qObj,
+              timeSec,
+              `Slow (${timeSec}s)`,
+            );
+          }
+        }
+
+        const fb = document.getElementById("drill-feedback");
+        if (skipped) {
+          session.skipped++;
+          fb.innerHTML = `<span class="bad">Skipped — Ans: ${qObj.ans}</span>`;
+        } else if (isCorrect) {
+          session.correct++;
+          session.score += 1;
+          fb.innerHTML = `<span class="ok">${session.isRetry ? "Cleared from queue!" : "Correct"} (${timeSec}s)</span>`;
+        } else {
+          session.wrong++;
+          if (session.neg) session.score -= 0.25;
+          fb.innerHTML = `<span class="bad">Wrong — Ans: ${qObj.ans}</span>`;
+        }
+        nextQuestion();
+      }
+
+      function submitMCQ(idx) {
+        if (!session || !session.current || session.current.type !== "mcq")
+          return;
+        const chosen = session.current.options[idx];
+        if (chosen === undefined) return;
+        recordAnswer(chosen === session.current.ans, chosen);
+      }
+
+      function skipQuestion() {
+        if (!session || !session.current) return;
+        recordAnswer(false, "", true);
+      }
+
+      // Input listeners
+      document.getElementById("ans-input").addEventListener("input", (e) => {
+        if (!session || !session.current || session.current.type !== "exact")
+          return;
+        const val = e.target.value.trim();
+        if (val === String(session.current.ans)) {
+          recordAnswer(true, val);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const drillVisible = !document
+          .getElementById("view-drill")
+          .classList.contains("hidden");
+        const configVisible = !document
+          .getElementById("view-config")
+          .classList.contains("hidden");
+
+        if (configVisible && e.key === "Enter") {
+          e.preventDefault();
+          startSession();
+          return;
+        }
+        if (!drillVisible || !session || !session.current) return;
+
+        if (e.key === "Tab") {
+          e.preventDefault();
+          skipQuestion();
+          return;
+        }
+
+        if (session.current.type === "mcq") {
+          const num = Number(e.key);
+          if (num >= 1 && num <= session.current.options.length) {
+            e.preventDefault();
+            submitMCQ(num - 1);
+          }
+        } else if (session.current.type === "approx" && e.key === "Enter") {
+          e.preventDefault();
+          const raw = document.getElementById("ans-input").value.trim();
+          if (!raw) return;
+          const val = parseFloat(raw);
+          const ok =
+            !isNaN(val) &&
+            Math.abs(val - session.current.ans) <= session.current.tol;
+          recordAnswer(ok, raw);
+        }
+      });
+
+      function endSession() {
+        clearInterval(timerInt);
+        const elapsedSec = Math.max(
+          1,
+          Math.round((Date.now() - session.startTime) / 1000),
+        );
+        const attempted = session.correct + session.wrong;
+        const accuracy = attempted
+          ? Math.round((session.correct / attempted) * 100)
+          : 0;
+        const qpm = Number(((session.correct / elapsedSec) * 60).toFixed(1));
+
+        let levelBannerHtml = "";
+
+        if (!session.isRetry && session.logs.length > 0) {
+          updateStreak();
+          db.sessions.unshift({
+            id: Date.now(),
+            date: todayStr(),
+            modId: session.modId,
+            modName: session.modName,
+            level: session.level,
+            score: Number(session.score.toFixed(2)),
+            correct: session.correct,
+            attempted,
+            accuracy,
+            qpm,
+            elapsedSec,
+          });
+
+          // Auto-progression evaluation (requires at least 45s or 8 questions so quick quits don't count)
+          if (
+            session.isAutoLevel &&
+            (elapsedSec >= 45 || session.logs.length >= 8)
+          ) {
+            const mod = MODULES.find((m) => m.id === session.modId);
+            const lvlObj = getModLevelObj(session.modId);
+            if (lvlObj.level < 5) {
+              const passed = qpm >= mod.targetQpm && accuracy >= mod.targetAcc;
+              if (passed) {
+                lvlObj.streak += 1;
+                if (lvlObj.streak >= STREAK_TO_PROMOTE) {
+                  lvlObj.level += 1;
+                  lvlObj.streak = 0;
+                  levelBannerHtml = `<div class="level-banner up">🎉 Level Up! ${mod.name} promoted to Level ${lvlObj.level}.</div>`;
+                } else {
+                  levelBannerHtml = `<div class="level-banner">Consistency streak: ${lvlObj.streak}/${STREAK_TO_PROMOTE} runs toward Level ${lvlObj.level + 1} (Target: ≥${mod.targetQpm} QPM &amp; ≥${mod.targetAcc}%).</div>`;
+                }
+              } else {
+                lvlObj.streak = 0;
+                levelBannerHtml = `<div class="level-banner">Level ${lvlObj.level} Auto — hit ≥${mod.targetQpm} QPM &amp; ≥${mod.targetAcc}% accuracy ${STREAK_TO_PROMOTE}× in a row to unlock Level ${lvlObj.level + 1}.</div>`;
+              }
+            }
+          }
+          saveDB();
+        }
+
+        document.getElementById("level-banner-wrap").innerHTML =
+          levelBannerHtml;
+
+        const remainingRetries = getTodayRetries().length;
+        document.getElementById("sum-title").textContent = session.isRetry
+          ? "Untimed Retry Complete"
+          : `Session Complete — Lv. ${session.level} Audit`;
+
+        document.getElementById("sum-stats").innerHTML = session.isRetry
+          ? `
+    <div class="stat-box"><div class="stat-label">Cleared</div><div class="stat-val">${session.correct} / ${session.targetCount}</div></div>
+    <div class="stat-box"><div class="stat-label">Still in Queue</div><div class="stat-val">${remainingRetries}</div></div>
+    <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-val">${accuracy}%</div></div>
+    <div class="stat-box"><div class="stat-label">Avg Time / Q</div><div class="stat-val">${session.logs.length ? (elapsedSec / session.logs.length).toFixed(1) + "s" : "—"}</div></div>
+  `
+          : `
+    <div class="stat-box"><div class="stat-label">Score</div><div class="stat-val">${Number(session.score.toFixed(2))}</div></div>
+    <div class="stat-box"><div class="stat-label">Speed</div><div class="stat-val">${qpm} QPM</div></div>
+    <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-val">${accuracy}%</div></div>
+    <div class="stat-box"><div class="stat-label">Avg Time / Q</div><div class="stat-val">${session.logs.length ? (elapsedSec / session.logs.length).toFixed(1) + "s" : "—"}</div></div>
+  `;
+
+        const slowest = [...session.logs]
+          .sort((a, b) => b.timeSec - a.timeSec)
+          .slice(0, 5);
+        document.getElementById("audit-slow").innerHTML = slowest.length
+          ? slowest
+              .map(
+                (l) => `<tr>
+        <td>${l.plain}</td>
+        <td class="pill-slow">${l.timeSec}s</td>
+        <td class="${l.isCorrect ? "pill-ok" : "pill-bad"}">${l.userAns}</td>
+        <td>${l.correctAns}</td>
+      </tr>`,
+              )
+              .join("")
+          : '<tr><td colspan="4" style="color:var(--muted);">No questions completed.</td></tr>';
+
+        const wrongs = session.logs.filter((l) => !l.isCorrect);
+        document
+          .getElementById("audit-wrong-wrap")
+          .classList.toggle("hidden", wrongs.length === 0);
+        document.getElementById("audit-wrong").innerHTML = wrongs
+          .map(
+            (l) => `<tr>
+      <td>${l.plain}</td>
+      <td class="pill-slow">${l.timeSec}s</td>
+      <td class="pill-bad">${l.userAns}</td>
+      <td class="pill-ok">${l.correctAns}</td>
+    </tr>`,
+          )
+          .join("");
+
+        const retryBtn = document.getElementById("btn-retry-now");
+        const runAgainBtn = document.getElementById("btn-run-again");
+        retryBtn.classList.toggle(
+          "hidden",
+          session.isRetry || remainingRetries === 0,
+        );
+        runAgainBtn.classList.toggle(
+          "hidden",
+          session.isRetry && remainingRetries === 0,
+        );
+        runAgainBtn.textContent = session.isRetry
+          ? `Retry Remaining (${remainingRetries})`
+          : "Run Again";
+
+        showView("summary");
+      }
+
+      // ================= STATS & BACKUP =================
+      function renderStats() {
+        const totalQ = db.sessions.reduce((s, x) => s + x.attempted, 0);
+        const totalMin = Math.round(
+          db.sessions.reduce((s, x) => s + x.elapsedSec, 0) / 60,
+        );
+        document.getElementById("full-stats").innerHTML = `
+    <div class="stat-box"><div class="stat-label">Daily Streak</div><div class="stat-val">${db.streak.count} 🔥</div></div>
+    <div class="stat-box"><div class="stat-label">Total Sessions</div><div class="stat-val">${db.sessions.length}</div></div>
+    <div class="stat-box"><div class="stat-label">Total Attempted</div><div class="stat-val">${totalQ}</div></div>
+    <div class="stat-box"><div class="stat-label">Time Trained</div><div class="stat-val">${totalMin} min</div></div>
+  `;
+
+        document.getElementById("pb-table").innerHTML = MODULES.map((m) => {
+          const ms = db.sessions.filter((s) => s.modId === m.id);
+          const lvl = getModLevelObj(m.id).level;
+          if (!ms.length)
+            return `<tr><td>${m.name}</td><td>Lv. ${lvl}</td><td>0</td><td>—</td><td>—</td></tr>`;
+          const bestQpm = Math.max(...ms.map((s) => s.qpm)).toFixed(1);
+          const bestAcc = Math.max(...ms.map((s) => s.accuracy));
+          return `<tr><td>${m.name}</td><td>Lv. ${lvl}</td><td>${ms.length}</td><td class="pill-ok">${bestQpm}</td><td>${bestAcc}%</td></tr>`;
+        }).join("");
+
+        document.getElementById("history-table").innerHTML =
+          db.sessions
+            .slice(0, 20)
+            .map(
+              (s) => `
+    <tr>
+      <td>${s.date}</td>
+      <td>${s.modName}</td>
+      <td>${s.level ? "Lv. " + s.level : "—"}</td>
+      <td>${s.score}</td>
+      <td>${s.accuracy}%</td>
+      <td>${s.qpm}</td>
+    </tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="6" style="color:var(--muted);">No sessions logged yet.</td></tr>';
+      }
+
+      function exportData() {
+        const blob = new Blob([JSON.stringify(db, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `speedmath-backup-${todayStr()}.json`;
+        a.click();
+      }
+
+      function importData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.sessions)) {
+              if (!Array.isArray(parsed.retryQueue)) parsed.retryQueue = [];
+              if (!parsed.levels || typeof parsed.levels !== "object")
+                parsed.levels = {};
+              db = parsed;
+              saveDB();
+              renderStats();
+              alert("Backup imported successfully!");
+            } else {
+              alert("Invalid backup file.");
+            }
+          } catch {
+            alert("Could not read backup file.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function resetData() {
+        if (!confirm("Erase all saved sessions, levels, and streaks?")) return;
+        db = {
+          sessions: [],
+          streak: { count: 0, lastDate: null },
+          retryQueue: [],
+          levels: {},
+        };
+        saveDB();
+        renderStats();
+      }
+
+      renderHome();
+      //   SYNC CODE
+      // ================= GIST SYNC & PWA =================
+      const SYNC_CFG_KEY = "speedmath_sync_cfg";
+      const GIST_FILE = "speedmath_db.json";
+
+      function getSyncCfg() {
+        try {
+          return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveSyncConfig() {
+        const gistId = document.getElementById("sync-gist-id").value.trim();
+        const token = document.getElementById("sync-token").value.trim();
+        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ gistId, token }));
+        setSyncStatus("Sync settings saved locally.");
+      }
+
+      function setSyncStatus(msg, isErr = false) {
+        const el = document.getElementById("sync-status");
+        if (el) {
+          el.textContent = msg;
+          el.style.color = isErr ? "var(--red)" : "var(--green)";
+        }
+      }
+
+      function mergeDBs(local, remote) {
+        // 1. Merge sessions (dedupe by id, fallback to date+modId+elapsedSec+score)
+        const seen = new Set();
+        const mergedSessions = [];
+        const keyOf = (s) =>
+          s.id
+            ? String(s.id)
+            : `${s.date}|${s.modId}|${s.elapsedSec}|${s.score}`;
+        for (const s of [
+          ...(local.sessions || []),
+          ...(remote.sessions || []),
+        ]) {
+          const k = keyOf(s);
+          if (!seen.has(k)) {
+            seen.add(k);
+            mergedSessions.push(s);
+          }
+        }
+        mergedSessions.sort(
+          (a, b) =>
+            (b.id || 0) - (a.id || 0) ||
+            (b.date || "").localeCompare(a.date || ""),
+        );
+
+        // 2. Merge levels (keep higher level, or higher streak on tie)
+        const mergedLevels = { ...(remote.levels || {}) };
+        for (const [id, lv] of Object.entries(local.levels || {})) {
+          const r = mergedLevels[id];
+          if (
+            !r ||
+            lv.level > r.level ||
+            (lv.level === r.level && lv.streak > r.streak)
+          ) {
+            mergedLevels[id] = lv;
+          }
+        }
+
+        // 3. Merge streak (keep more recent date, or higher count on same date)
+        const ls = local.streak || { count: 0, lastDate: null };
+        const rs = remote.streak || { count: 0, lastDate: null };
+        let mergedStreak = ls;
+        if (
+          (rs.lastDate || "") > (ls.lastDate || "") ||
+          (rs.lastDate === ls.lastDate && rs.count > ls.count)
+        ) {
+          mergedStreak = rs;
+        }
+
+        // 4. Merge today's retryQueue
+        const t = todayStr();
+        const qMap = new Map();
+        for (const item of [
+          ...(local.retryQueue || []),
+          ...(remote.retryQueue || []),
+        ]) {
+          if (item.date === t && item.q?.plain) qMap.set(item.q.plain, item);
+        }
+
+        return {
+          sessions: mergedSessions,
+          levels: mergedLevels,
+          streak: mergedStreak,
+          retryQueue: Array.from(qMap.values()),
+        };
+      }
+
+      async function syncWithGist() {
+        const { gistId, token } = getSyncCfg();
+        if (!gistId || !token) {
+          showView("stats");
+          setSyncStatus("Enter your Gist ID and Token first.", true);
+          return;
+        }
+        if (!navigator.onLine) {
+          setSyncStatus(
+            "You are offline. Practice normally and sync when back online.",
+            true,
+          );
+          return;
+        }
+
+        const navBtn = document.getElementById("nav-sync");
+        navBtn.textContent = "Syncing...";
+        try {
+          const headers = {
+            Authorization: `token ${token}`,
+            Accept: "application/vnd.github+json",
+          };
+          const getRes = await fetch(`https://api.github.com/gists/${gistId}`, {
+            headers,
+          });
+          if (!getRes.ok) throw new Error(`Fetch failed (${getRes.status})`);
+          const gist = await getRes.json();
+
+          let remoteDB = {
+            sessions: [],
+            streak: { count: 0, lastDate: null },
+            retryQueue: [],
+            levels: {},
+          };
+          if (gist.files?.[GIST_FILE]?.content) {
+            remoteDB = JSON.parse(gist.files[GIST_FILE].content);
+          }
+
+          db = mergeDBs(db, remoteDB);
+          saveDB();
+
+          const patchRes = await fetch(
+            `https://api.github.com/gists/${gistId}`,
+            {
+              method: "PATCH",
+              headers: { ...headers, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                files: { [GIST_FILE]: { content: JSON.stringify(db) } },
+              }),
+            },
+          );
+          if (!patchRes.ok)
+            throw new Error(`Upload failed (${patchRes.status})`);
+
+          renderHome();
+          if (
+            !document.getElementById("view-stats").classList.contains("hidden")
+          )
+            renderStats();
+          setSyncStatus(`Synced at ${new Date().toLocaleTimeString()}`);
+          navBtn.textContent = "Synced ✓";
+          setTimeout(() => (navBtn.textContent = "Sync"), 2000);
+        } catch (err) {
+          setSyncStatus(`Sync error: ${err.message}`, true);
+          navBtn.textContent = "Sync";
+        }
+      }
+
+      // Pre-fill sync inputs when opening stats
+      const _origRenderStats = renderStats;
+      renderStats = function () {
+        _origRenderStats();
+        const cfg = getSyncCfg();
+        document.getElementById("sync-gist-id").value = cfg.gistId || "";
+        document.getElementById("sync-token").value = cfg.token || "";
+      };
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // SYNC CODE END
+    </script>
+  </body>
+</html>
