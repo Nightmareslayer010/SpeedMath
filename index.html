@@ -451,13 +451,189 @@
         font-weight: 600;
       }
 
+      button {
+        touch-action: manipulation;
+      }
+
       @media (max-width: 600px) {
+        header {
+          padding: 12px 14px;
+          gap: 8px;
+        }
+        .logo {
+          font-size: 0.98rem;
+          white-space: nowrap;
+        }
+        nav {
+          gap: 4px;
+        }
+        nav button {
+          padding: 6px 10px;
+          font-size: 0.82rem;
+          white-space: nowrap;
+        }
+
+        main {
+          padding: 14px 12px 48px;
+        }
+        .panel {
+          padding: 16px;
+        }
+        .stats-strip {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+        }
+        .stat-box {
+          padding: 11px 12px;
+        }
+        .stat-val {
+          font-size: 1.25rem;
+        }
+
         .question-text {
           font-size: 1.65rem;
         }
+        .di-stack {
+          font-size: 1.5rem;
+          padding: 12px 20px;
+        }
         .mcq-grid {
           grid-template-columns: 1fr;
+          gap: 10px;
         }
+        .mcq-btn {
+          padding: 16px;
+          font-size: 1rem;
+        }
+
+        .btn-row .btn {
+          flex: 1;
+          text-align: center;
+        }
+        .heatmap {
+          grid-template-columns: repeat(10, 1fr);
+        }
+        .bar-row {
+          grid-template-columns: 110px 1fr 44px;
+          font-size: 0.8rem;
+        }
+        .plan-item {
+          font-size: 0.82rem;
+          padding: 8px 10px;
+        }
+      }
+      /* charts  */
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .chart-svg {
+        width: 100%;
+        height: 170px;
+        display: block;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .chart-legend {
+        display: flex;
+        gap: 14px;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .heatmap {
+        display: grid;
+        grid-template-columns: repeat(15, 1fr);
+        gap: 5px;
+        margin-top: 10px;
+      }
+      .hm-cell {
+        aspect-ratio: 1;
+        border-radius: 4px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 150px 1fr 56px;
+        align-items: center;
+        gap: 10px;
+        margin: 8px 0;
+        font-size: 0.84rem;
+      }
+      .bar-track {
+        height: 10px;
+        background: var(--bg);
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 6px;
+      }
+      /* auto mode css */
+      .plan-card {
+        background: var(--card);
+        border: 1px solid rgba(79, 140, 255, 0.45);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin-bottom: 20px;
+      }
+      .plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .plan-header h3 {
+        font-size: 1rem;
+        color: var(--accent);
+      }
+      .plan-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .plan-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+      .plan-item.done {
+        opacity: 0.55;
+        text-decoration: line-through;
+      }
+      .plan-toggle-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+      }
+      .plan-toggle-btn {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 11px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .plan-toggle-btn:hover {
+        color: var(--text);
+        border-color: var(--accent);
       }
     </style>
     <link rel="manifest" href="manifest.json" />
@@ -472,9 +648,7 @@
         <button id="nav-home" class="active" onclick="showView('home')">
           Drills
         </button>
-        <button id="nav-stats" onclick="showView('stats')">
-          Progress &amp; Backup
-        </button>
+        <button id="nav-stats" onclick="showView('stats')">Stats</button>
         <button id="nav-sync" onclick="syncWithGist()">Sync</button>
       </nav>
     </header>
@@ -483,6 +657,7 @@
       <!-- HOME VIEW -->
       <section id="view-home">
         <div class="stats-strip" id="home-stats"></div>
+        <div id="daily-plan-wrap"></div>
         <div id="retry-banner-wrap"></div>
         <div class="section-title">CORE SPEED &amp; ARITHMETIC</div>
         <div class="grid" id="core-grid"></div>
@@ -689,6 +864,29 @@
       </section>
 
       <!-- STATS & BACKUP VIEW -->
+      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+        <div class="chart-header">
+          <h3>Speed &amp; Accuracy Trend (Last 20 Runs)</h3>
+          <select id="chart-mod" onchange="renderCharts()"></select>
+        </div>
+        <div id="trend-chart-wrap"></div>
+        <div class="chart-legend">
+          <span
+            ><strong style="color: var(--accent)">●</strong> QPM (Speed)</span
+          >
+          <span><strong style="color: var(--green)">●</strong> Accuracy %</span>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+        <h3>Last 30 Days Consistency</h3>
+        <div class="heatmap" id="heatmap-wrap"></div>
+      </div>
+
+      <div class="panel" style="max-width: 100%; margin-bottom: 20px">
+        <h3>Weak-Spot Bottlenecks (Avg Seconds / Question)</h3>
+        <div id="bottleneck-wrap"></div>
+      </div>
       <section id="view-stats" class="hidden">
         <!-- GIST TOKEN -->
         <div class="config-grid" style="margin: 12px 0">
@@ -823,9 +1021,9 @@
         if (!db.levels[modId]) db.levels[modId] = { level: 1, streak: 0 };
         return db.levels[modId];
       }
+      const MAX_RETRY_QUEUE = 30;
       function getTodayRetries() {
-        const t = todayStr();
-        db.retryQueue = (db.retryQueue || []).filter((item) => item.date === t);
+        db.retryQueue = (db.retryQueue || []).slice(-MAX_RETRY_QUEUE);
         return db.retryQueue;
       }
       function addToRetryQueue(modName, qObj, timeSec, reason) {
@@ -864,6 +1062,7 @@
           supportsNeg: false,
           targetQpm: 12,
           targetAcc: 90,
+          slowSec: 6,
         },
         {
           id: "percentages",
@@ -875,6 +1074,7 @@
           supportsNeg: false,
           targetQpm: 5,
           targetAcc: 80,
+          slowSec: 12,
         },
         {
           id: "bodmas",
@@ -886,6 +1086,7 @@
           supportsNeg: false,
           targetQpm: 5,
           targetAcc: 85,
+          slowSec: 12,
         },
         {
           id: "di_add",
@@ -897,6 +1098,7 @@
           supportsNeg: false,
           targetQpm: 5,
           targetAcc: 85,
+          slowSec: 14,
         },
         {
           id: "approx_mcq",
@@ -908,6 +1110,7 @@
           supportsNeg: true,
           targetQpm: 5,
           targetAcc: 80,
+          slowSec: 12,
         },
         {
           id: "frac_comp",
@@ -919,6 +1122,7 @@
           supportsNeg: true,
           targetQpm: 8,
           targetAcc: 85,
+          slowSec: 6,
         },
         {
           id: "roots",
@@ -930,6 +1134,7 @@
           supportsNeg: false,
           targetQpm: 7,
           targetAcc: 85,
+          slowSec: 9,
         },
         {
           id: "quadratic",
@@ -941,6 +1146,7 @@
           supportsNeg: true,
           targetQpm: 5,
           targetAcc: 85,
+          slowSec: 14,
         },
         {
           id: "shortcuts",
@@ -952,6 +1158,7 @@
           supportsNeg: false,
           targetQpm: 10,
           targetAcc: 85,
+          slowSec: 7,
         },
       ];
 
@@ -1735,6 +1942,10 @@
         if (session.isRetry) {
           if (isCorrect) removeFromRetryQueue(qObj.plain);
         } else {
+          const slowLimit =
+            MODULES.find((m) => m.id === session.modId)?.slowSec ||
+            SLOW_THRESHOLD_SEC;
+
           if (!isCorrect || skipped) {
             addToRetryQueue(
               session.modName,
@@ -1742,7 +1953,7 @@
               timeSec,
               skipped ? "Skipped" : "Wrong",
             );
-          } else if (timeSec > SLOW_THRESHOLD_SEC) {
+          } else if (timeSec > slowLimit) {
             addToRetryQueue(
               session.modName,
               qObj,
@@ -2122,21 +2333,20 @@
           mergedStreak = rs;
         }
 
-        // 4. Merge today's retryQueue
-        const t = todayStr();
+        // 4. Merge retryQueue (persistent, capped at MAX_RETRY_QUEUE)
         const qMap = new Map();
         for (const item of [
           ...(local.retryQueue || []),
           ...(remote.retryQueue || []),
         ]) {
-          if (item.date === t && item.q?.plain) qMap.set(item.q.plain, item);
+          if (item.q?.plain) qMap.set(item.q.plain, item);
         }
 
         return {
           sessions: mergedSessions,
           levels: mergedLevels,
           streak: mergedStreak,
-          retryQueue: Array.from(qMap.values()),
+          retryQueue: Array.from(qMap.values()).slice(-MAX_RETRY_QUEUE),
         };
       }
 
@@ -2222,6 +2432,305 @@
       }
 
       // SYNC CODE END
+      //   CHARTS
+      // ================= OFFLINE CHARTS =================
+      function renderCharts() {
+        const sel = document.getElementById("chart-mod");
+        if (!sel.options.length) {
+          sel.innerHTML = MODULES.map(
+            (m) => `<option value="${m.id}">${m.name}</option>`,
+          ).join("");
+        }
+        const modId = sel.value;
+
+        // 1. Speed & Accuracy SVG Line Chart
+        const runs = db.sessions
+          .filter((s) => s.modId === modId)
+          .slice(0, 20)
+          .reverse();
+        const trendWrap = document.getElementById("trend-chart-wrap");
+        if (runs.length < 2) {
+          trendWrap.innerHTML = `<p style="color:var(--muted); font-size:0.85rem; padding:18px 0;">Complete at least 2 runs in this module to plot your trend.</p>`;
+        } else {
+          const W = 600,
+            H = 160,
+            P = 22;
+          const maxQpm = Math.max(...runs.map((r) => r.qpm), 5);
+          const xAt = (i) => P + (i / (runs.length - 1)) * (W - P * 2);
+          const yQpm = (v) => H - P - (v / maxQpm) * (H - P * 2);
+          const yAcc = (v) => H - P - (v / 100) * (H - P * 2);
+
+          const qpmPts = runs
+            .map((r, i) => `${xAt(i).toFixed(1)},${yQpm(r.qpm).toFixed(1)}`)
+            .join(" ");
+          const accPts = runs
+            .map(
+              (r, i) => `${xAt(i).toFixed(1)},${yAcc(r.accuracy).toFixed(1)}`,
+            )
+            .join(" ");
+
+          trendWrap.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+        <polyline fill="none" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 3" points="${accPts}" />
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${qpmPts}" />
+        ${runs.map((r, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yQpm(r.qpm).toFixed(1)}" r="3.5" fill="var(--accent)"><title>${r.date}: ${r.qpm} QPM, ${r.accuracy}%</title></circle>`).join("")}
+        <text x="${P}" y="14" fill="var(--muted)" font-size="11">Peak: ${maxQpm.toFixed(1)} QPM</text>
+        <text x="${W - P}" y="14" text-anchor="end" fill="var(--muted)" font-size="11">Latest: ${runs[runs.length - 1].qpm} QPM (${runs[runs.length - 1].accuracy}%)</text>
+      </svg>`;
+        }
+
+        // 2. 30-Day Consistency Heatmap
+        const dayCounts = {};
+        for (const s of db.sessions)
+          dayCounts[s.date] = (dayCounts[s.date] || 0) + (s.attempted || 0);
+        let hmHtml = "";
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const c = dayCounts[key] || 0;
+          const bg =
+            c === 0
+              ? "var(--bg)"
+              : c < 20
+                ? "rgba(34,197,94,0.28)"
+                : c < 50
+                  ? "rgba(34,197,94,0.6)"
+                  : "var(--green)";
+          hmHtml += `<div class="hm-cell" style="background:${bg}" title="${key}: ${c} questions"></div>`;
+        }
+        document.getElementById("heatmap-wrap").innerHTML = hmHtml;
+
+        // 3. Weak-Spot Bottleneck Bars (Avg Sec / Q vs slowSec)
+        const rows = MODULES.map((m) => {
+          const ms = db.sessions.filter(
+            (s) => s.modId === m.id && s.attempted > 0,
+          );
+          if (!ms.length) return null;
+          const totSec = ms.reduce((a, b) => a + b.elapsedSec, 0);
+          const totQ = ms.reduce((a, b) => a + b.attempted, 0);
+          const avgSec = totSec / totQ;
+          return { name: m.name, avgSec, slowSec: m.slowSec || 10 };
+        })
+          .filter(Boolean)
+          .sort((a, b) => b.avgSec - a.avgSec);
+
+        const maxSec = rows.length
+          ? Math.max(...rows.map((r) => r.avgSec), 10)
+          : 10;
+        document.getElementById("bottleneck-wrap").innerHTML = rows.length
+          ? rows
+              .map((r) => {
+                const pct = Math.min(100, (r.avgSec / maxSec) * 100).toFixed(1);
+                const col =
+                  r.avgSec > r.slowSec
+                    ? "var(--red)"
+                    : r.avgSec > r.slowSec * 0.8
+                      ? "var(--amber)"
+                      : "var(--green)";
+                return `<div class="bar-row">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.name}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+          <span style="text-align:right; font-weight:600; color:${col};">${r.avgSec.toFixed(1)}s</span>
+        </div>`;
+              })
+              .join("")
+          : `<p style="color:var(--muted); font-size:0.85rem;">Complete a few drills to see your slowest modules.</p>`;
+      }
+
+      const _origStatsForCharts = renderStats;
+      renderStats = function () {
+        _origStatsForCharts();
+        renderCharts();
+      };
+      // CHARTS END
+      // ================= DAILY AUTO SCHEDULE =================
+      const PLAN_PREF_KEY = "speedmath_plan_on";
+
+      function isPlanEnabled() {
+        return localStorage.getItem(PLAN_PREF_KEY) !== "0";
+      }
+
+      function toggleDailyPlan() {
+        localStorage.setItem(PLAN_PREF_KEY, isPlanEnabled() ? "0" : "1");
+        renderDailyPlan();
+      }
+
+      function getWeakestModIds(count = 2) {
+        const ranked = MODULES.map((m) => {
+          const ms = db.sessions.filter(
+            (s) => s.modId === m.id && s.attempted > 0,
+          );
+          if (!ms.length) return null;
+          const avg =
+            ms.reduce((a, b) => a + b.elapsedSec, 0) /
+            ms.reduce((a, b) => a + b.attempted, 0);
+          return { id: m.id, ratio: avg / (m.slowSec || 10) };
+        })
+          .filter(Boolean)
+          .sort((a, b) => b.ratio - a.ratio);
+
+        const ids = ranked.slice(0, count).map((x) => x.id);
+        for (const fallback of ["di_add", "percentages"]) {
+          if (ids.length < count && !ids.includes(fallback)) ids.push(fallback);
+        }
+        return ids;
+      }
+
+      function getTodayPlan() {
+        const day = new Date().getDay(); // 0=Sun .. 6=Sat
+        const days = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ];
+        const schedules = {
+          1: [
+            { modId: "zetamac", runs: 1, mode: "time", val: 120, neg: false },
+            { modId: "di_add", runs: 2, mode: "time", val: 120, neg: false },
+            {
+              modId: "percentages",
+              runs: 2,
+              mode: "time",
+              val: 120,
+              neg: false,
+            },
+          ],
+          2: [
+            { modId: "shortcuts", runs: 1, mode: "time", val: 120, neg: false },
+            { modId: "bodmas", runs: 2, mode: "time", val: 120, neg: false },
+            { modId: "roots", runs: 1, mode: "time", val: 120, neg: false },
+          ],
+          3: [
+            { modId: "zetamac", runs: 1, mode: "time", val: 120, neg: false },
+            { modId: "quadratic", runs: 2, mode: "count", val: 15, neg: true },
+            { modId: "approx_mcq", runs: 2, mode: "count", val: 15, neg: true },
+          ],
+          4: [
+            { modId: "shortcuts", runs: 1, mode: "time", val: 120, neg: false },
+            { modId: "frac_comp", runs: 2, mode: "time", val: 120, neg: true },
+            { modId: "di_add", runs: 2, mode: "time", val: 120, neg: false },
+          ],
+          5: [
+            { modId: "zetamac", runs: 1, mode: "time", val: 120, neg: false },
+            {
+              modId: "percentages",
+              runs: 2,
+              mode: "time",
+              val: 120,
+              neg: false,
+            },
+            { modId: "bodmas", runs: 2, mode: "time", val: 120, neg: false },
+          ],
+          6: [
+            { modId: "shortcuts", runs: 1, mode: "time", val: 120, neg: false },
+            ...getWeakestModIds(2).map((id) => {
+              const m = MODULES.find((x) => x.id === id);
+              return {
+                modId: id,
+                runs: 2,
+                mode: "time",
+                val: 120,
+                neg: !!(m && m.supportsNeg),
+              };
+            }),
+          ],
+          0: [
+            { modId: "quadratic", runs: 1, mode: "count", val: 15, neg: true },
+            { modId: "roots", runs: 1, mode: "time", val: 120, neg: false },
+          ],
+        };
+        return { dayName: days[day], steps: schedules[day] };
+      }
+
+      function launchPlannedDrill(stepIdx) {
+        const { steps } = getTodayPlan();
+        const step = steps[stepIdx];
+        if (!step) return;
+        activeMod = MODULES.find((m) => m.id === step.modId);
+        if (!activeMod) return;
+
+        document.getElementById("cfg-mode").value = step.mode;
+        if (step.mode === "time")
+          document.getElementById("cfg-duration").value = String(step.val);
+        else document.getElementById("cfg-count").value = String(step.val);
+        document.getElementById("cfg-level").innerHTML =
+          `<option value="auto" selected>Auto</option>`;
+        document.getElementById("cfg-neg").checked = !!(
+          step.neg && activeMod.supportsNeg
+        );
+        startSession();
+      }
+
+      function renderDailyPlan() {
+        const wrap = document.getElementById("daily-plan-wrap");
+        if (!wrap) return;
+
+        if (!isPlanEnabled()) {
+          wrap.innerHTML = `
+      <div class="plan-toggle-bar">
+        <button class="plan-toggle-btn" onclick="toggleDailyPlan()">Daily Plan: OFF (Turn ON)</button>
+      </div>`;
+          return;
+        }
+
+        const { dayName, steps } = getTodayPlan();
+        const today = todayStr();
+        const todaySessions = db.sessions.filter((s) => s.date === today);
+
+        let nextIdx = -1;
+        const rowsHtml = steps
+          .map((step, idx) => {
+            const mod = MODULES.find((m) => m.id === step.modId);
+            const doneCount = todaySessions.filter(
+              (s) => s.modId === step.modId,
+            ).length;
+            const isDone = doneCount >= step.runs;
+            if (!isDone && nextIdx === -1) nextIdx = idx;
+
+            const spec =
+              step.mode === "time" ? `${step.val}s` : `${step.val} Qs`;
+            const negTag = step.neg ? " · -0.25" : "";
+            return `
+      <div class="plan-item ${isDone ? "done" : ""}">
+        <span>${isDone ? "✅" : "⬜"} <strong>${mod.name}</strong> (${spec}${negTag})</span>
+        <span style="color:var(--muted); font-weight:600;">${Math.min(doneCount, step.runs)} / ${step.runs}</span>
+      </div>`;
+          })
+          .join("");
+
+        const retries = getTodayRetries().length;
+        let ctaHtml = "";
+        if (nextIdx !== -1) {
+          const nextMod = MODULES.find((m) => m.id === steps[nextIdx].modId);
+          ctaHtml = `<button class="btn" onclick="launchPlannedDrill(${nextIdx})">Start Next: ${nextMod.name}</button>`;
+        } else if (retries > 0) {
+          ctaHtml = `<button class="btn btn-amber" onclick="startRetrySession()">All Drills Done — Clear Retry Queue (${retries})</button>`;
+        } else {
+          ctaHtml = `<button class="btn" onclick="syncWithGist()">🎉 Today's Plan Complete — Sync Now</button>`;
+        }
+
+        wrap.innerHTML = `
+    <div class="plan-card">
+      <div class="plan-header">
+        <h3>${dayName}'s Auto Plan${new Date().getDay() === 6 ? " (Bottleneck Focus)" : ""}</h3>
+        <button class="plan-toggle-btn" onclick="toggleDailyPlan()">Daily Plan: ON</button>
+      </div>
+      <div class="plan-list">${rowsHtml}</div>
+      <div class="btn-row">${ctaHtml}</div>
+    </div>`;
+      }
+
+      const _origRenderHomeForPlan = renderHome;
+      renderHome = function () {
+        _origRenderHomeForPlan();
+        renderDailyPlan();
+      };
+      renderDailyPlan();
     </script>
   </body>
 </html>
